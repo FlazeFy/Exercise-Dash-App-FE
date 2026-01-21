@@ -1,4 +1,5 @@
 "use client"
+import apiCall from "@/lib/axiosinstance";
 import useAuthStore from "@/store/authStore";
 import Link from "next/link";
 import * as React from "react";
@@ -10,8 +11,33 @@ const Navbar: React.FunctionComponent<INavbarProps> = (props) => {
   const { email, onLogOut } = useAuthStore()
 
   React.useEffect(() => {
-    const auth = localStorage.getItem("auth");
-  }, []);
+    if (email) return
+
+    const auth = localStorage.getItem("token_key")
+    if (!auth) return
+  
+    const refreshToken = async () => {
+      try {
+        const res = await apiCall.get("/api/accounts/refresh", {
+          headers: {
+            Authorization: `Bearer ${auth}`,
+          }
+        })
+        const { token, user } = res.data.data
+        localStorage.setItem("token_key", token)
+  
+        useAuthStore.setState({
+          name: user.name,
+          email: user.email,
+        })
+      } catch (error) {
+        localStorage.removeItem("token_key")
+        onLogOut()
+      }
+    }
+  
+    refreshToken()
+  }, []);  
   
   return (
     <nav className="bg-red-300">

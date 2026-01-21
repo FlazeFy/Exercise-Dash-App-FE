@@ -32,8 +32,8 @@ const SignInPage: React.FunctionComponent<ISignInPageProps> = (props) => {
         alert(`Welcome ${data.user.name}`);
         localStorage.setItem('token_key', data.token)
         onLogin({
-          email: data.email,
-          name: data.name,
+          email: data.user.email,
+          name: data.user.name,
         })
         router.push("/");
       } else {
